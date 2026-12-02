@@ -48,11 +48,11 @@ if (topLang !== "fr") document.getElementById("flink1").textContent = "Privacy";
 const NAMES = {"Bench Press (Barbell)":["Développé couché (barre)","לחיצת חזה (מוט)"],"Bench Press (Dumbbell)":["Développé couché (haltères)","לחיצת חזה (משקולות)"],"Incline Bench Press (Barbell)":["Développé incliné (barre)","לחיצת חזה בשיפוע (מוט)"],"Incline Bench Press (Dumbbell)":["Développé incliné (haltères)","לחיצת חזה בשיפוע (משקולות)"],"Chest Fly (Machine)":["Écarté (machine)","פרפר (מכונה)"],"Cable Crossover":["Écarté à la poulie","קרוס אובר בכבלים"],"Push Up":["Pompes","שכיבות סמיכה"],"Chest Dip":["Dips (pectoraux)","מקבילים (חזה)"],"Pull Up":["Tractions (pronation)","מתח"],"Chin Up":["Tractions (supination)","מתח באחיזה הפוכה"],"Lat Pulldown (Cable)":["Tirage vertical (poulie)","פולי עליון"],"Bent Over Row (Barbell)":["Rowing barre","חתירה במוט"],"Dumbbell Row":["Rowing haltère","חתירה במשקולת"],"Seated Cable Row":["Tirage horizontal (poulie)","חתירה בישיבה בכבל"],"T Bar Row":["Rowing T-bar","חתירת T"],"Deadlift (Barbell)":["Soulevé de terre (barre)","דדליפט (מוט)"],"Overhead Press (Barbell)":["Développé militaire (barre)","לחיצת כתפיים (מוט)"],"Shoulder Press (Dumbbell)":["Développé épaules (haltères)","לחיצת כתפיים (משקולות)"],"Lateral Raise (Dumbbell)":["Élévations latérales (haltères)","הרחקת כתפיים (משקולות)"],"Rear Delt Fly (Dumbbell)":["Oiseau (haltères)","פרפר אחורי (משקולות)"],"Face Pull (Cable)":["Face pull (poulie)","פייס פול (כבל)"],"Bicep Curl (Barbell)":["Curl biceps (barre)","כפיפת מרפקים (מוט)"],"Bicep Curl (Dumbbell)":["Curl biceps (haltères)","כפיפת מרפקים (משקולות)"],"Hammer Curl (Dumbbell)":["Curl marteau (haltères)","כפיפת פטיש (משקולות)"],"Bicep Curl (Cable)":["Curl biceps (poulie)","כפיפת מרפקים (כבל)"],"Triceps Pushdown (Cable)":["Extension triceps (poulie)","פשיטת מרפקים (כבל)"],"Skullcrusher (Barbell)":["Barre au front","סקאלקראשר (מוט)"],"Overhead Triceps Extension (Dumbbell)":["Extension triceps nuque (haltère)","פשיטת מרפקים מעל הראש (משקולת)"],"Close Grip Bench Press":["Développé couché prise serrée","לחיצת חזה באחיזה צרה"],"Squat (Barbell)":["Squat (barre)","סקוואט (מוט)"],"Goblet Squat (Dumbbell)":["Squat goblet (haltère)","גובלט סקוואט (משקולת)"],"Leg Press (Machine)":["Presse à cuisses","לחיצת רגליים (מכונה)"],"Romanian Deadlift (Barbell)":["Soulevé de terre jambes tendues (barre)","דדליפט רומני (מוט)"],"Lunge (Dumbbell)":["Fentes (haltères)","מכרעים (משקולות)"],"Bulgarian Split Squat (Dumbbell)":["Squat bulgare (haltères)","סקוואט בולגרי (משקולות)"],"Leg Extension (Machine)":["Leg extension (machine)","פשיטת ברכיים (מכונה)"],"Lying Leg Curl (Machine)":["Leg curl allongé (machine)","כפיפת ברכיים בשכיבה (מכונה)"],"Calf Raise (Machine)":["Mollets (machine)","הרמות עקב (מכונה)"],"Hip Thrust (Barbell)":["Hip thrust (barre)","היפ ת'ראסט (מוט)"],"Glute Bridge":["Pont fessier","גשר ישבן"],"Kettlebell Swing":["Swing kettlebell","סווינג קטלבל"],"Plank":["Gainage (planche)","פלאנק"],"Crunch":["Crunch","כפיפות בטן"],"Hanging Leg Raise":["Relevés de jambes suspendu","הרמות רגליים בתלייה"],"Cable Crunch":["Crunch à la poulie","כפיפות בטן בכבל"],"Russian Twist":["Rotations russes","טוויסט רוסי"],"Pilates Class":["Cours de Pilates","שיעור פילאטיס"],"Hundred (Pilates)":["Le Hundred (Pilates)","ההאנדרד (פילאטיס)"],"Roll Up (Pilates)":["Enroulé (Pilates)","רול אפ (פילאטיס)"],"Dead Bug":["Dead bug","דד באג"],"Scissor Kick":["Ciseaux","מספריים"],"Side Plank":["Gainage latéral","פלאנק צידי"],"Jackknife Sit-Up":["Relevé de buste en V","כפיפת בטן V"],"Superman":["Superman","סופרמן"],"Single Leg Glute Bridge":["Pont fessier sur une jambe","גשר ישבן על רגל אחת"],"Side Leg Raise":["Élévation de jambe latérale","הרמת רגל לצד"],"Running":["Course à pied","ריצה"],"Treadmill Run":["Course sur tapis","ריצה על הליכון"],"Treadmill Walk":["Marche sur tapis","הליכה על הליכון"],"Cycling":["Vélo","רכיבה על אופניים"],"Stationary Bike":["Vélo d'appartement","אופני כושר"],"Rowing Machine":["Rameur","מכונת חתירה"],"Elliptical":["Vélo elliptique","אליפטיקל"],"Stair Climber":["Simulateur d'escaliers","מדרגות"],"Jump Rope":["Corde à sauter","קפיצה בחבל"],"Burpee":["Burpees","ברפי"],"Mountain Climbers":["Mountain climbers","מטפסי הרים"],"Jumping Jacks":["Jumping jacks","קפיצות פיסוק"],"Assault Bike":["Assault bike","אסולט בייק"],"SkiErg":["SkiErg","סקי ארג"],"Recumbent Bike":["Vélo semi-allongé","אופניים שכובים"],"Spin Class":["Cours de RPM / spinning","ספינינג"],"StepMill":["StepMill (escalier roulant)","סטפמיל"],"Battle Ropes":["Cordes ondulatoires","חבלי קרב"],"Boxing (Heavy Bag)":["Boxe (sac de frappe)","איגרוף (שק)"],"Swimming":["Natation","שחייה"],"Sled Push":["Poussée de traîneau","דחיפת מזחלת"],"Box Jump":["Box jump","קפיצה לקופסה"]};
 const lang = (navigator.language || "en").slice(0, 2);
 const L = {
-  fr: { one: "Une routine pour toi", many: "Un programme pour toi", sub: "Un ami te la partage. Ouvre-la dans Kayam pour l'ajouter à tes routines.", open: "Ouvrir dans Kayam", note: "Une fois Kayam installé, reviens sur cette page et touche « Ouvrir dans Kayam ».", store: "Pas encore Kayam ? Télécharger", bad: "Ce lien est incomplet. Demande à ton ami de te le renvoyer." },
-  he: { one: "רוטינה בשבילך", many: "תוכנית בשבילך", sub: "חבר שיתף אותה איתך. פתח אותה ב־Kayam כדי להוסיף לרוטינות שלך.", open: "פתח ב־Kayam", note: "אחרי שהורדת, תחזור לכאן ותלחץ על ״פתח ב־Kayam״.", store: "אין לך Kayam? להורדה", bad: "הקישור לא שלם. בקש מהחבר לשלוח אותו שוב." },
-  en: { one: "A routine for you", many: "A program for you", sub: "A friend shared it with you. Open it in Kayam to add it to your routines.", open: "Open in Kayam", note: "Once Kayam is installed, come back to this page and tap “Open in Kayam”.", store: "No Kayam yet? Download", bad: "This link is incomplete. Ask your friend to send it again." }
+  fr: { one: "Une routine pour toi", many: "Un programme pour toi", sub: "Un ami te la partage. Ouvre-la dans Kayam pour l'ajouter à tes routines.", open: "Ouvrir dans Kayam", note: "Une fois Kayam installé, reviens sur cette page et touche « Ouvrir dans Kayam ».", store: "Pas encore Kayam ? Télécharger", bad: "Ce lien est incomplet. Demande à ton ami de te le renvoyer.", session: "Une séance pour toi", sessionSub: "Un ami te partage sa séance, avec ses poids. Ouvre-la dans Kayam pour la refaire." },
+  he: { one: "רוטינה בשבילך", many: "תוכנית בשבילך", sub: "חבר שיתף אותה איתך. פתח אותה ב־Kayam כדי להוסיף לרוטינות שלך.", open: "פתח ב־Kayam", note: "אחרי שהורדת, תחזור לכאן ותלחץ על ״פתח ב־Kayam״.", store: "אין לך Kayam? להורדה", bad: "הקישור לא שלם. בקש מהחבר לשלוח אותו שוב.", session: "אימון בשבילך", sessionSub: "חבר שיתף איתך אימון, עם המשקלים. אפשר לפתוח ב־Kayam ולעשות אותו." },
+  en: { one: "A routine for you", many: "A program for you", sub: "A friend shared it with you. Open it in Kayam to add it to your routines.", open: "Open in Kayam", note: "Once Kayam is installed, come back to this page and tap “Open in Kayam”.", store: "No Kayam yet? Download", bad: "This link is incomplete. Ask your friend to send it again.", session: "A workout for you", sessionSub: "A friend shared their workout, with their weights. Open it in Kayam to do it too." }
 }[lang] || null;
-const T = L || { one: "A routine for you", many: "A program for you", sub: "A friend shared it with you. Open it in Kayam to add it to your routines.", open: "Open in Kayam", note: "Once Kayam is installed, come back to this page and tap “Open in Kayam”.", store: "No Kayam yet? Download", bad: "This link is incomplete. Ask your friend to send it again." };
+const T = L || { one: "A routine for you", many: "A program for you", sub: "A friend shared it with you. Open it in Kayam to add it to your routines.", open: "Open in Kayam", note: "Once Kayam is installed, come back to this page and tap “Open in Kayam”.", store: "No Kayam yet? Download", bad: "This link is incomplete. Ask your friend to send it again.", session: "A workout for you", sessionSub: "A friend shared their workout, with their weights. Open it in Kayam to do it too." };
 if (lang === "he") document.documentElement.dir = "rtl";
 document.documentElement.lang = L ? lang : "en";
 
@@ -74,6 +74,22 @@ function sets(e) {
   const s = work.length ? work : all;
   const first = s[0] || {};
   if (first.sec) return s.length + " × " + Math.round(first.sec / 60) + " min";
+  // 1er déc. : lien d'une séance faite → les poids de chaque série (« 3 × 8 · 80 kg » ou « 80 kg × 8, 8, 7 »)
+  if (s.some(x => x.w)) {
+    const unit = lang === "he" ? "ק״ג" : "kg";
+    const fmt = w => (Math.round(w * 10) / 10).toLocaleString(lang === "fr" ? "fr-FR" : "en-US");
+    const groups = [];
+    for (const x of s) {
+      const last = groups[groups.length - 1];
+      if (last && last.w === (x.w || 0)) last.reps.push(x.p || 0); else groups.push({ w: x.w || 0, reps: [x.p || 0] });
+    }
+    return groups.map(g => {
+      const same = g.reps.every(r => r === g.reps[0]);
+      if (!g.w) return same ? g.reps.length + " × " + g.reps[0] : g.reps.join(", ");
+      return same ? g.reps.length + " × " + g.reps[0] + " · " + fmt(g.w) + " " + unit
+                  : fmt(g.w) + " " + unit + " × " + g.reps.join(", ");
+    }).join(" · ");
+  }
   return s.length + " × " + (first.p || "–");
 }
 async function decode(text) {
@@ -89,8 +105,9 @@ async function decode(text) {
     const payload = await decode(data);
     const routines = (payload.r || []).slice(0, 12);
     if (!routines.length) throw new Error("empty");
-    $("title").textContent = routines.length === 1 ? T.one : T.many;
-    $("sub").textContent = T.sub;
+    const isSession = routines.some(r => (r.e || []).some(e => (e.s || []).some(x => x && x.w)));
+    $("title").textContent = isSession ? T.session : routines.length === 1 ? T.one : T.many;
+    $("sub").textContent = isSession ? T.sessionSub : T.sub;
     for (const r of routines) {
       const card = document.createElement("div");
       card.className = "card";
