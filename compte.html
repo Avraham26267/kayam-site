@@ -304,6 +304,8 @@ $("appleBtn").addEventListener("click", async () => {
 // Retour d'Apple : on donne le jeton à Supabase
 (async () => {
   const back = new URLSearchParams(location.hash.slice(1));
+  // Connexion Apple lancée depuis l'app Android : on renvoie la réponse d'Apple dans l'app, qui se connecte elle-même
+  if ((back.get("state") || "").startsWith("android:")) { location.replace("kayam-login://apple" + location.hash); return; }
   const token = back.get("id_token");
   if (!token) return;
   history.replaceState(null, "", location.pathname);
