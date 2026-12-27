@@ -1360,6 +1360,8 @@ function renderHealth() {
     const det = d.details || {};
     const extra = [det.termination, det.objc, det.hang_ms ? "bloqué " + num(det.hang_ms) + " ms" : null].filter(Boolean).join(" · ");
     if (extra) text.append(el("p", "meta", extra));
+    // 27 déc. : écran figé détecté par Kayam (FreezeWatch) → les derniers écrans avant le figement
+    if (det.screens && det.screens.length) text.append(el("p", "meta", "Derniers écrans : " + det.screens.join(" › ")));
     if (det.frames && det.frames.length) {
       const f = el("details", "frames"); f.append(el("summary", null, "Le chemin dans le code (" + det.frames.length + " étapes)"), el("pre", null, det.frames.join("\n")));
       text.append(f);
