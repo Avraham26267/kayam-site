@@ -334,6 +334,10 @@ function show(signedIn) {
 }
 
 sb.auth.onAuthStateChange((_event, session) => {
+  // Inscription lancée depuis une affiche (q.html) : on y retourne (moins de 10 minutes)
+  let poster = null;
+  try { poster = JSON.parse(localStorage.getItem("kayamPosterBack")); } catch {}
+  if (session && poster && Date.now() - poster.at < 10 * 60 * 1000) { location.replace("q.html?a=" + encodeURIComponent(poster.code)); return; }
   // Connexion Google lancée depuis le panneau admin : on y retourne (moins de 10 minutes)
   let backToAdmin = 0;
   try { backToAdmin = Number(localStorage.getItem("kayamBackToAdmin")) || 0; } catch {}
@@ -417,6 +421,33 @@ async function loadImages() {
   for (const d of data || []) if (d.signedUrl && !d.error) state.urls[d.path] = d.signedUrl;
   state.imagesLoaded = true;
   render();
+  openSealedPhotos();
+}
+
+// 10 nov. 2026 : les photos du SCAN DU CORPS sont chiffrées dans le stockage (voir Kayam./PhotoVault.swift).
+// Format : « KYV1 » + 12 octets + photo chiffrée (AES-256-GCM). La clé est dans TON compte (table photo_keys) :
+// le navigateur la lit avec ta connexion et rouvre la photo ici, sur ton écran.
+async function openSealedPhotos() {
+  // Les photos du scan : marquées (vault), ou les anciennes avec une pose (face / profil / dos)
+  const sealed = state.photos.filter(p => p.vault === true || p.pose);
+  if (!sealed.length || !window.crypto?.subtle) return;
+  const { data: rows } = await sb.from("photo_keys").select("key").eq("user_id", state.uid);
+  const text = rows?.[0]?.key;
+  if (!text) return;
+  const key = await crypto.subtle.importKey("raw", Uint8Array.from(atob(text), c => c.charCodeAt(0)), "AES-GCM", false, ["decrypt"]);
+  let changed = false;
+  for (const p of sealed) {
+    const path = `${state.uid}/progress/${p.id}.jpg`;
+    try {
+      const { data: blob } = await sb.storage.from("kayam-photos").download(path);
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      if (String.fromCharCode(...bytes.slice(0, 4)) !== "KYV1") continue;   // pas chiffrée : le lien normal marche déjà
+      const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(4, 16) }, key, bytes.slice(16));
+      state.urls[path] = URL.createObjectURL(new Blob([plain], { type: "image/jpeg" }));
+      changed = true;
+    } catch (e) { delete state.urls[path]; changed = true; }
+  }
+  if (changed) render();
 }
 const photoURL = p => state.urls[`${state.uid}/progress/${p.id}.jpg`];
 

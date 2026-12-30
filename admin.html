@@ -227,9 +227,20 @@
         <div class="scroll"><table id="realTable"></table></div>
       </section>
       <section class="box">
+        <h2>Entonnoir d'arrivée (30 jours)</h2>
+        <p class="lead">Combien d'installations atteignent chaque étape, AVANT et pendant la création du compte (anonyme : un numéro au hasard par installation, aucun prénom ni e-mail). La colonne « Partent ici » = la part perdue par rapport à l'étape juste avant. Depuis la version qui contient Funnel.swift (Tools/funnel.sql).</p>
+        <div class="scroll"><table id="funnelTable"></table></div>
+      </section>
+      <section class="box">
         <h2>D'où viennent les inscrits</h2>
         <p class="lead">La réponse à « Comment as-tu connu Kayam ? », à la fin des questions (depuis la version 1.1.2). « Pas demandé » = inscrit avant la question.</p>
         <div class="scroll"><table id="sourceTable"></table></div>
+      </section>
+      <section class="box">
+        <h2>Affiches (QR codes)</h2>
+        <p class="lead">Combien de fois chaque affiche a été scannée, et qui a créé son compte juste après. « Téléphones » = à peu près le nombre de personnes. Ceux qui touchent « Télécharger sans compte » ne sont pas dans les inscrits.</p>
+        <div class="scroll"><table id="postersTable"></table></div>
+        <div class="scroll" style="margin-top:18px"><table id="posterPeopleTable"></table></div>
       </section>
       <section class="box">
         <h2>Intérêt course</h2>
@@ -653,11 +664,12 @@ async function load() {
   if (loading) return;
   loading = true;
   $("when").textContent = "Chargement…";
-  const [overview, ai, app, misses, ideas, activity, health, credit, real, subs, heard, deleted, buys, running] = await Promise.all([
+  const [overview, ai, app, misses, ideas, activity, health, credit, real, subs, heard, deleted, buys, running, funnel, posters] = await Promise.all([
     sb.rpc("admin_overview"), sb.rpc("admin_ai_usage"), sb.rpc("admin_app_usage"), sb.rpc("admin_food_misses"),
     sb.rpc("admin_dish_suggestions"), sb.rpc("admin_activity"), sb.rpc("admin_health"), sb.rpc("admin_ai_balance"),
     sb.rpc("admin_real_users"), sb.rpc("admin_subscriptions"), sb.rpc("admin_heard_from"),
     sb.rpc("admin_deleted_accounts"), sb.rpc("admin_pro_purchases"), sb.rpc("admin_running_interest"),
+    sb.rpc("admin_funnel", { p_days: 30 }), sb.rpc("admin_poster_scans"),
   ]);
   loading = false;
   // Vrais inscrits sans les comptes de test (Tools/launch_users.sql) : remplace les chiffres d'inscription
@@ -665,8 +677,12 @@ async function load() {
   TESTERS = real.error ? null : new Set(real.data.tester_ids);
   $("testersWrap").classList.toggle("hidden", !TESTERS);
   HEARD = heard.error ? null : (heard.data.by_user || {});
+  if (posters.error) failed("postersTable", "Pas encore disponible : lance Tools/affiches.sql dans Supabase (SQL Editor).");
+  else renderPosters(posters.data || {});
   if (heard.error) failed("sourceTable", "Pas encore disponible : lance Tools/heard_from.sql dans Supabase (SQL Editor).");
   else renderSources(heard.data);
+  if (funnel.error) failed("funnelTable", "Pas encore disponible : lance Tools/funnel.sql dans Supabase (SQL Editor).");
+  else renderFunnel(funnel.data || []);
   if (running.error) failed("runningTable", "Pas encore disponible : lance Tools/running_interest.sql dans Supabase (SQL Editor).");
   else renderRunning(running.data);
   if (deleted.error) failed("deletedTable", "Pas encore disponible : lance Tools/deleted_accounts.sql dans Supabase (SQL Editor).");
@@ -1101,6 +1117,43 @@ function renderSources(d) {
   const total = d.sources.reduce((n, s) => n + s.count, 0);
   table("sourceTable", ["Venu par", "#Inscrits", "#Cette semaine", "#Part"],
     d.sources.map(s => [SOURCES[s.source] || s.source, num(s.count), num(week[s.source] || 0), total ? Math.round(s.count / total * 100) + " %" : "—"]));
+}
+
+// ---------- Affiches (Tools/affiches.sql + q.html) ----------
+function renderPosters({ posters = [], people = [] }) {
+  const sum = k => num(posters.reduce((s, r) => s + Number(r[k]), 0));
+  const rate = (n, of) => Number(of) ? Math.round(n / of * 100) + " %" : "—";
+  const lines = posters.map(r => [r.name, num(r.scans), num(r.phones), num(r.signups), rate(r.signups, r.phones), date(r.last_at)]);
+  table("postersTable", ["Affiche", "#Scans", "#Téléphones", "#Inscrits", "#Part", "Dernier scan"], [...lines, ["Total", sum("scans"), sum("phones"), sum("signups"), "", ""]]);
+  table("posterPeopleTable", ["Inscrit", "E-mail", "Affiche", "Quand", "App installée"],
+    people.map(p => [p.first_name || "—", p.email || "—", p.poster, date(p.created_at), p.in_app ? "Oui" : "Pas encore"]));
+}
+
+// ---------- Entonnoir d'arrivée (Tools/funnel.sql + Kayam./Funnel.swift) ----------
+const FUNNEL = [
+  ["screen_intro", "1er écran (« Arrête de deviner »)"], ["screen_questions", "A touché « Commencer »"],
+  ["q_start", "Q · Objectif / prénom"], ["q_body", "Q · Corps"], ["q_training", "Q · Entraînement"], ["q_running", "Q · Course"],
+  ["q_pace", "Q · Rythme"], ["q_food", "Q · Alimentation"], ["q_photoinfo", "Q · Photo"], ["q_struggles", "Q · Difficultés"],
+  ["q_reassure", "Q · On te rassure"], ["q_plan", "Q · Ton plan"], ["q_reminders", "Q · Rappels"], ["q_source", "Q · Comment tu as connu"],
+  ["q_prowhy", "Q · Pourquoi Pro"], ["q_prohow", "Q · Comment Pro"],
+  ["screen_keepplan", "Écran « Garde ton plan » (compte)"], ["screen_signin", "Écran de connexion"],
+  ["auth_apple", "→ a choisi Apple"], ["auth_google", "→ a choisi Google"], ["auth_email", "→ a choisi E-mail"],
+  ["auth_email_code_sent", "→ code e-mail envoyé"], ["auth_error", "⚠️ erreur Apple / Google"], ["auth_email_error", "⚠️ erreur e-mail"],
+  ["signed_in", "✅ Compte créé / connecté"], ["screen_main", "Arrivé dans l'app"], ["paywall_welcome", "Écran Pro d'accueil vu"],
+];
+function renderFunnel(rows) {
+  const by = Object.fromEntries(rows.map(r => [r.step, Number(r.installs)]));
+  const start = by.screen_intro || 0;
+  let prev = null;
+  const lines = FUNNEL.filter(([k]) => by[k] !== undefined).map(([k, label]) => {
+    const n = by[k];
+    const side = k.startsWith("auth_");   // choix et erreurs : pas une étape de la suite
+    const lost = !side && prev ? Math.max(0, Math.round((1 - n / prev) * 100)) + " %" : "—";
+    if (!side) prev = n;
+    return [label, num(n), start ? Math.round(n / start * 100) + " %" : "—", lost];
+  });
+  if (!lines.length) return failed("funnelTable", "Encore aucune donnée : il faut la nouvelle version de l'app (avec Funnel.swift) sur l'App Store.");
+  table("funnelTable", ["Étape", "#Installations", "#Du 1er écran", "#Partent ici"], lines);
 }
 
 // ---------- Intérêt course (Tools/running_interest.sql) ----------
